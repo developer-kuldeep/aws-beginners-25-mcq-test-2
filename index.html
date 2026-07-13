@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud & DevOps Foundations: Part 2</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .option-btn:hover { background-color: #f3f4f6; }
+        .selected { background-color: #e5e7eb; border-color: #3b82f6; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <div id="quiz-container" class="max-w-2xl w-full bg-white rounded-2xl shadow-xl p-8">
+        <div id="header" class="mb-6">
+            <h1 class="text-2xl font-bold text-gray-800">Cloud & DevOps Foundations (Part 2)</h1>
+            <p id="progress" class="text-sm text-gray-500 mt-1">Question 1 of 25</p>
+        </div>
+
+        <div id="quiz-body">
+            <div id="question-text" class="text-lg font-semibold text-gray-700 mb-6"></div>
+            <div id="options-grid" class="grid gap-3"></div>
+            <div id="feedback" class="mt-6 p-4 rounded-lg hidden"></div>
+        </div>
+
+        <div class="mt-8 flex justify-between items-center">
+            <button id="next-btn" class="hidden bg-blue-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-blue-700 transition">Next Question</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "Which Git command is used to join two branches together?", a: ["git attach", "git merge", "git link", "git join"], correct: 1, reason: "git merge is the standard way to combine changes from one branch into another." },
+            { q: "What is the primary purpose of a .gitignore file?", a: ["Hide files from OS", "Specify files Git should ignore", "Delete files automatically", "Optimize repository size"], correct: 1, reason: ".gitignore explicitly tells Git which files to exclude from tracking." },
+            { q: "Which Linux command displays the command history?", a: ["list", "past", "history", "show-all"], correct: 2, reason: "history lists the recent commands executed in the current session." },
+            { q: "What does the pipe operator '|' do in Linux?", a: ["Send output to another command", "Create a file", "Delete a process", "Connect servers"], correct: 0, reason: "The pipe sends the output (stdout) of one command to the input (stdin) of another." },
+            { q: "Which command is used to change the owner of a file?", a: ["chown", "chuser", "chmod", "chgrp"], correct: 0, reason: "chown (change owner) modifies file ownership." },
+            { q: "Which tool is commonly used to view real-time system performance?", a: ["ps", "top", "run", "status"], correct: 1, reason: "top provides a dynamic real-time view of system processes." },
+            { q: "Which command is used to create a new, empty directory?", a: ["make", "create", "mkdir", "touch"], correct: 2, reason: "mkdir (make directory) creates new folders." },
+            { q: "What is the standard port for DNS queries?", a: ["21", "53", "80", "443"], correct: 1, reason: "DNS resolves domain names to IP addresses on port 53." },
+            { q: "Which command allows you to download files from the web via the terminal?", a: ["curl", "get", "fetch", "move"], correct: 0, reason: "curl is a command-line tool used for transferring data from or to a server." },
+            { q: "What does the 'git stash' command do?", a: ["Delete code", "Push code", "Temporarily shelves uncommitted changes", "Clone repo"], correct: 2, reason: "git stash saves your work-in-progress without committing it to history." },
+            { q: "Which HTTP method is typically used to create a new resource?", a: ["GET", "POST", "FETCH", "PULL"], correct: 1, reason: "POST is the standard method for submitting data to create a new resource." },
+            { q: "What does an HTTP 301 status code indicate?", a: ["Forbidden", "Permanent Redirect", "Temporary Redirect", "Server Timeout"], correct: 1, reason: "301 indicates that the page has moved permanently to a new URL." },
+            { q: "Which command is used to delete a file in Linux?", a: ["del", "remove", "rm", "erase"], correct: 2, reason: "rm (remove) is the standard Linux command for file deletion." },
+            { q: "What does CI/CD stand for in DevOps?", a: ["Continuous Integration / Continuous Deployment", "Cloud Integration / Core Deployment", "Code Interface / Client Delivery", "Continuous Improvement / Code Development"], correct: 0, reason: "CI/CD automates the steps required to deliver software updates." },
+            { q: "Which command displays the content of a file?", a: ["read", "cat", "view", "show"], correct: 1, reason: "cat (concatenate) outputs file content directly." },
+            { q: "What is the standard port for SMTP?", a: ["21", "22", "25", "110"], correct: 2, reason: "SMTP (Simple Mail Transfer Protocol) typically operates on port 25." },
+            { q: "What is the primary purpose of a 'Container' in DevOps?", a: ["Store massive databases", "Package code and dependencies", "Host physical servers", "Primary web browser"], correct: 1, reason: "Containers (like Docker) ensure code runs consistently across environments." },
+            { q: "What does the 'git log' command display?", a: ["Branch name", "Remote repos", "Commit history", "Working directory status"], correct: 2, reason: "git log shows the chronological history of commits." },
+            { q: "Which command tests network connectivity to a host?", a: ["link", "ping", "trace", "check"], correct: 1, reason: "ping sends ICMP ECHO_REQUEST packets to check reachability." },
+            { q: "What does an HTTP 403 error code mean?", a: ["Not Found", "Forbidden", "Unauthorized", "Gateway Timeout"], correct: 1, reason: "403 Forbidden means the server understands the request but refuses to fulfill it." },
+            { q: "Which Git command is used to create a new branch?", a: ["git create branch", "git branch", "git make", "git new"], correct: 1, reason: "git branch is used to create, list, and manage branches." },
+            { q: "What does the 'wget' command primarily do?", a: ["Copy files locally", "Retrieves content from web servers", "Lists web addresses", "Uploads files"], correct: 1, reason: "wget is used to download files from the web." },
+            { q: "Which symbol represents the 'home' directory in Linux?", a: ["/", ".", "~", "@"], correct: 2, reason: "~ is shorthand for the current user's home directory." },
+            { q: "What is a shell (e.g., Bash)?", a: ["Hardware component", "Interface to interact with OS", "Web server type", "Database management system"], correct: 1, reason: "The shell is an interpreter that provides a user interface to the operating system." },
+            { q: "Which command updates the package list on Debian-based systems?", a: ["apt update", "apt upgrade", "apt get", "apt install"], correct: 0, reason: "apt update refreshes the local database of available packages." }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+
+        const qText = document.getElementById('question-text');
+        const optGrid = document.getElementById('options-grid');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('next-btn');
+        const progress = document.getElementById('progress');
+
+        function loadQuestion() {
+            const q = questions[currentIdx];
+            progress.innerText = `Question ${currentIdx + 1} of ${questions.length}`;
+            qText.innerText = q.q;
+            optGrid.innerHTML = '';
+            feedback.className = 'mt-6 p-4 rounded-lg hidden';
+            nextBtn.classList.add('hidden');
+
+            q.a.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn border-2 p-3 rounded-lg text-left transition';
+                btn.innerText = opt;
+                btn.onclick = () => selectOption(i);
+                optGrid.appendChild(btn);
+            });
+        }
+
+        function selectOption(idx) {
+            const btns = document.querySelectorAll('.option-btn');
+            btns.forEach(b => b.disabled = true);
+            
+            const q = questions[currentIdx];
+            if(idx === q.correct) {
+                score++;
+                feedback.innerHTML = `<strong>Correct!</strong> ${q.reason}`;
+                feedback.className = 'mt-6 p-4 rounded-lg bg-green-100 text-green-800 block';
+            } else {
+                feedback.innerHTML = `<strong>Incorrect.</strong> ${q.reason}`;
+                feedback.className = 'mt-6 p-4 rounded-lg bg-red-100 text-red-800 block';
+            }
+            nextBtn.classList.remove('hidden');
+        }
+
+        nextBtn.onclick = () => {
+            currentIdx++;
+            if(currentIdx < questions.length) {
+                loadQuestion();
+            } else {
+                document.getElementById('quiz-body').innerHTML = `
+                    <div class="text-center py-10">
+                        <h2 class="text-3xl font-bold mb-4">Quiz Completed!</h2>
+                        <p class="text-xl">You scored ${score} out of ${questions.length}</p>
+                        <button onclick="location.reload()" class="mt-6 bg-blue-600 text-white px-8 py-3 rounded-lg font-bold">Restart Part 2 Quiz</button>
+                    </div>
+                `;
+                nextBtn.remove();
+                progress.innerText = 'Test Finished';
+            }
+        };
+
+        loadQuestion();
+    </script>
+</body>
+</html>
